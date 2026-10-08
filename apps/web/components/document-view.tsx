@@ -25,7 +25,7 @@ import {
 } from "@workspace/ui/components/alert-dialog"
 import { Button } from "@workspace/ui/components/button"
 
-import { canPrint, exportAsImage, exportAsPdf } from "@/lib/export"
+import { canPrint, exportAsImage, exportAsPdf, exportAsPrintPdf } from "@/lib/export"
 import { BackLink } from "@/components/back-link"
 import { useT } from "@/components/i18n-provider"
 
@@ -74,7 +74,7 @@ export function DocumentView({
           variant="outline"
           size="sm"
           disabled={busy}
-          onClick={() => (canPrint() ? window.print() : runExport(exportAsPdf))}
+          onClick={() => (canPrint() ? window.print() : runExport(exportAsPrintPdf))}
         >
           <HugeiconsIcon icon={PrinterIcon} />
           {t.actions.print}

@@ -29,7 +29,7 @@ async function renderCanvas(node: HTMLElement): Promise<HTMLCanvasElement> {
 }
 
 // A4 portrait with the margin the PDF uses, expressed as the sheet's own
-// aspect ratio so image pages and PDF pages break in the same places.
+// aspect ratio so print PDF pages break where the printed sheet would.
 const A4 = { width: 595.28, height: 841.89, margin: 24 }
 const PAGE_RATIO = (A4.height - A4.margin * 2) / (A4.width - A4.margin * 2)
 
@@ -70,21 +70,50 @@ function paginate(canvas: HTMLCanvasElement, node: HTMLElement): HTMLCanvasEleme
   return pages
 }
 
+// The download buttons keep the whole sheet together: one PNG, and a PDF with
+// a single page as tall as the sheet. Only printing breaks it into A4 pages.
 export async function exportAsImage(node: HTMLElement, filename: string) {
-  const pages = paginate(await renderCanvas(node), node)
-  for (const [i, page] of pages.entries()) {
-    const blob = await new Promise<Blob | null>((resolve) =>
-      page.toBlob(resolve, "image/png", 0.95)
-    )
-    if (!blob) throw new Error("could not encode image")
-    const suffix = pages.length > 1 ? `-${i + 1}` : ""
-    triggerDownload(blob, `${filename}${suffix}.png`)
-    // Browsers drop back-to-back downloads that fire in the same tick.
-    if (i < pages.length - 1) await new Promise((r) => setTimeout(r, 300))
-  }
+  const canvas = await renderCanvas(node)
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/png", 0.95)
+  )
+  if (!blob) throw new Error("could not encode image")
+  triggerDownload(blob, `${filename}.png`)
 }
 
+// PDF pages top out at 14400pt; a sheet taller than that is shrunk to fit.
+const PDF_MAX_SIDE = 14400
+
 export async function exportAsPdf(node: HTMLElement, filename: string) {
+  const canvas = await renderCanvas(node)
+
+  let width = A4.width - A4.margin * 2
+  let height = width * (canvas.height / canvas.width)
+  const maxHeight = PDF_MAX_SIDE - A4.margin * 2
+  if (height > maxHeight) {
+    width *= maxHeight / height
+    height = maxHeight
+  }
+
+  const pdf = new jsPDF({
+    unit: "pt",
+    format: [A4.width, height + A4.margin * 2],
+    orientation: "portrait",
+  })
+  pdf.addImage(
+    canvas.toDataURL("image/png"),
+    "PNG",
+    (A4.width - width) / 2,
+    A4.margin,
+    width,
+    height
+  )
+  pdf.save(`${filename}.pdf`)
+}
+
+// Stands in for printing where there is no print dialog, so it breaks across
+// A4 pages the way a printout would.
+export async function exportAsPrintPdf(node: HTMLElement, filename: string) {
   const pages = paginate(await renderCanvas(node), node)
 
   const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" })
