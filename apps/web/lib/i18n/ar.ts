@@ -31,6 +31,7 @@ export const ar: Dictionary = {
     products: "المنتجات",
     settings: "الإعدادات",
     documents: "المستندات",
+    summary: "الملخص",
     manage: "الإدارة",
   },
 
@@ -114,6 +115,15 @@ export const ar: Dictionary = {
     ledgerTotal: "المجموع",
     listTitleLabel: "اسم العميل / القائمة",
     noClient: "بدون عميل",
+  },
+
+  summary: {
+    description: "جميع فيش المزاد وفيش المن مع الحق والمجموع لكل منها",
+    type: "النوع",
+    name: "الاسم",
+    date: "التاريخ",
+    sum: "المجموع",
+    total: "الإجمالي",
   },
 
   earnings: {

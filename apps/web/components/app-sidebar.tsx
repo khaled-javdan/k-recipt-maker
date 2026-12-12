@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   BookOpen01Icon,
+  Calculator01Icon,
   Invoice01Icon,
   Note01Icon,
   PackageIcon,
@@ -39,6 +40,7 @@ const DOCUMENTS = [
   { href: "/ledgers", key: "ledgers", icon: BookOpen01Icon },
   { href: "/pricelists", key: "priceLists", icon: Note01Icon },
   { href: "/manreceipts", key: "manReceipts", icon: WeightScaleIcon },
+  { href: "/summary", key: "summary", icon: Calculator01Icon },
 ] as const
 
 const REFERENCE = [

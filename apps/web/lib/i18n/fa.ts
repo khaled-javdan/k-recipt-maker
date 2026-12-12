@@ -31,6 +31,7 @@ export const fa = {
     products: "محصولات",
     settings: "تنظیمات",
     documents: "اسناد",
+    summary: "خلاصه",
     manage: "مدیریت",
   },
 
@@ -121,6 +122,15 @@ export const fa = {
   // The حق earned on a sheet type, summed over a window. Shown on the sheet
   // list rather than on a page of its own — it is read while looking at the
   // sheets. فیش مزاد and فیش من each get their own panel, on their own list.
+  summary: {
+    description: "همه فیش‌های مزاد و من با حق و جمع هرکدام",
+    type: "نوع",
+    name: "نام",
+    date: "تاریخ",
+    sum: "جمع",
+    total: "جمع کل",
+  },
+
   earnings: {
     title: "درآمد حق",
     descriptionPriceLists: "مجموع حق ثبت‌شده روی فیش‌های مزاد",

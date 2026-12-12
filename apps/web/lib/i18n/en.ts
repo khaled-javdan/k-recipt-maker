@@ -31,6 +31,7 @@ export const en: Dictionary = {
     products: "Products",
     settings: "Settings",
     documents: "Documents",
+    summary: "Summary",
     manage: "Manage",
   },
 
@@ -114,6 +115,15 @@ export const en: Dictionary = {
     ledgerTotal: "Total",
     listTitleLabel: "Client / list name",
     noClient: "No client",
+  },
+
+  summary: {
+    description: "Every auction and man sheet with its commission and sum",
+    type: "Type",
+    name: "Name",
+    date: "Date",
+    sum: "Sum",
+    total: "Total",
   },
 
   earnings: {
