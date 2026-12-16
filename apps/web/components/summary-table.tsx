@@ -50,9 +50,9 @@ export function SummaryTable({ rows }: { rows: SummaryRow[] }) {
             <TableHead>{t.summary.type}</TableHead>
             <TableHead>#</TableHead>
             <TableHead>{t.summary.name}</TableHead>
-            <TableHead>{t.summary.date}</TableHead>
             <TableHead className="text-end">{t.sheets.commission}</TableHead>
             <TableHead className="text-end">{t.summary.sum}</TableHead>
+            <TableHead className="text-end">{t.summary.date}</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -72,14 +72,14 @@ export function SummaryTable({ rows }: { rows: SummaryRow[] }) {
                   {r.title}
                 </Link>
               </TableCell>
-              <TableCell className="text-muted-foreground tabular-nums">
-                <span dir="ltr">{formatSheetDate(r.date)}</span>
-              </TableCell>
               <TableCell className="text-end tabular-nums">
                 <span dir="ltr">{formatAmount(r.commission)}</span>
               </TableCell>
               <TableCell className="text-end tabular-nums">
                 <span dir="ltr">{formatAmount(r.sum)}</span>
+              </TableCell>
+              <TableCell className="text-muted-foreground text-end tabular-nums">
+                <span dir="ltr">{formatSheetDate(r.date)}</span>
               </TableCell>
             </TableRow>
           ))}
@@ -87,7 +87,7 @@ export function SummaryTable({ rows }: { rows: SummaryRow[] }) {
 
         <TableFooter>
           <TableRow className="font-semibold">
-            <TableCell colSpan={4}>
+            <TableCell colSpan={3}>
               {t.summary.total} ({rows.length})
             </TableCell>
             <TableCell className="text-end tabular-nums">
@@ -96,6 +96,7 @@ export function SummaryTable({ rows }: { rows: SummaryRow[] }) {
             <TableCell className="text-end tabular-nums">
               <span dir="ltr">{formatAmount(totalSum)}</span>
             </TableCell>
+            <TableCell />
           </TableRow>
         </TableFooter>
       </Table>
