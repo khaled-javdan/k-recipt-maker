@@ -49,6 +49,7 @@ export const en: Dictionary = {
     print: "Print",
     exportPdf: "Export PDF",
     exportImage: "Export image",
+    sharePdf: "Share PDF",
     search: "Search…",
     addRow: "Add row",
     insertAbove: "Insert row above",

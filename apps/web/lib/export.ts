@@ -114,6 +114,30 @@ export async function exportAsPdf(node: HTMLElement, filename: string) {
 // Stands in for printing where there is no print dialog, so it breaks across
 // A4 pages the way a printout would.
 export async function exportAsPrintPdf(node: HTMLElement, filename: string) {
+  const pdf = await buildPagedPdf(node)
+  pdf.save(`${filename}.pdf`)
+}
+
+// Hands the paged PDF to the share sheet (WhatsApp, Mail, AirDrop…) where the
+// browser can share files, and downloads it everywhere else.
+export async function sharePdf(node: HTMLElement, filename: string) {
+  const blob = (await buildPagedPdf(node)).output("blob")
+  const file = new File([blob], `${filename}.pdf`, { type: "application/pdf" })
+
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: filename })
+    } catch (err) {
+      // Closing the share sheet is a choice, not a failure.
+      if (err instanceof DOMException && err.name === "AbortError") return
+      throw err
+    }
+    return
+  }
+  triggerDownload(blob, file.name)
+}
+
+async function buildPagedPdf(node: HTMLElement): Promise<jsPDF> {
   const pages = paginate(await renderCanvas(node), node)
 
   const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" })
@@ -125,7 +149,7 @@ export async function exportAsPrintPdf(node: HTMLElement, filename: string) {
     pdf.addImage(page.toDataURL("image/png"), "PNG", A4.margin, A4.margin, width, height)
   })
 
-  pdf.save(`${filename}.pdf`)
+  return pdf
 }
 
 // An installed iOS app has no print dialog: window.print() is silently a

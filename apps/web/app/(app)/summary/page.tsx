@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/page-header"
 import { SummaryTable, type SummaryRow } from "@/components/summary-table"
 import { deductionTotals, manReceiptTotals } from "@/lib/calc"
-import { listManReceipts, listPriceLists } from "@/lib/data"
+import { getSettings, listManReceipts, listPriceLists } from "@/lib/data"
 import { getT } from "@/lib/i18n/server"
 
 export async function generateMetadata() {
@@ -14,9 +14,10 @@ export async function generateMetadata() {
 export default async function SummaryPage() {
   const t = await getT()
 
-  const [priceLists, manReceipts] = await Promise.all([
+  const [priceLists, manReceipts, settings] = await Promise.all([
     listPriceLists(),
     listManReceipts(),
+    getSettings(),
   ])
 
   const rows: SummaryRow[] = [
@@ -66,7 +67,7 @@ export default async function SummaryPage() {
   return (
     <>
       <PageHeader title={t.nav.summary} description={t.summary.description} />
-      <SummaryTable rows={rows} />
+      <SummaryTable rows={rows} settings={settings} />
     </>
   )
 }

@@ -49,6 +49,7 @@ export const fa = {
     print: "چاپ",
     exportPdf: "خروجی PDF",
     exportImage: "خروجی تصویر",
+    sharePdf: "ارسال PDF",
     search: "جستجو…",
     addRow: "افزودن ردیف",
     insertAbove: "درج ردیف بالا",

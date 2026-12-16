@@ -49,6 +49,7 @@ export const ar: Dictionary = {
     print: "طباعة",
     exportPdf: "تصدير PDF",
     exportImage: "تصدير صورة",
+    sharePdf: "مشاركة PDF",
     search: "بحث…",
     addRow: "إضافة صف",
     insertAbove: "إدراج صف فوق",
