@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { toast } from "sonner"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -18,7 +18,7 @@ import {
 } from "@workspace/ui/components/table"
 
 import { formatAmount } from "@/lib/calc"
-import { sharePdf } from "@/lib/export"
+import { buildPdfFile, shareFile } from "@/lib/export"
 import type { CatalogKind, Settings } from "@/lib/types"
 import { useT } from "@/components/i18n-provider"
 import { formatSheetDate } from "./sheets/sheet"
@@ -46,12 +46,39 @@ export function SummaryTable({
 
   const sheetRef = useRef<HTMLDivElement>(null)
   const [busy, setBusy] = useState(false)
+  // The PDF is prepared once the page is idle, so a tap can open the share
+  // sheet immediately: Safari refuses a share that follows a slow render.
+  // Kept with the rows it was drawn from, so a refreshed list never sends a
+  // stale file.
+  const [prepared, setPrepared] = useState<{ rows: SummaryRow[]; file: File } | null>(null)
+  const file = prepared?.rows === rows ? prepared.file : null
+
+  useEffect(() => {
+    if (rows.length === 0) return
+    let cancelled = false
+    const build = () => {
+      if (!sheetRef.current) return
+      buildPdfFile(sheetRef.current, "summary")
+        .then((f) => {
+          if (!cancelled) setPrepared({ rows, file: f })
+        })
+        .catch(() => {})
+    }
+    const id = window.setTimeout(build, 300)
+    return () => {
+      cancelled = true
+      window.clearTimeout(id)
+    }
+  }, [rows, settings])
 
   const onShare = async () => {
-    if (!sheetRef.current) return
     setBusy(true)
     try {
-      await sharePdf(sheetRef.current, "summary")
+      if (file) {
+        await shareFile(file)
+      } else if (sheetRef.current) {
+        await shareFile(await buildPdfFile(sheetRef.current, "summary"))
+      }
     } catch {
       toast.error(t.common.exportFailed)
     } finally {

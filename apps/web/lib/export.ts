@@ -118,23 +118,29 @@ export async function exportAsPrintPdf(node: HTMLElement, filename: string) {
   pdf.save(`${filename}.pdf`)
 }
 
-// Hands the paged PDF to the share sheet (WhatsApp, Mail, AirDrop…) where the
-// browser can share files, and downloads it everywhere else.
-export async function sharePdf(node: HTMLElement, filename: string) {
+// The share sheet only opens straight from a tap: Safari rejects a share that
+// comes after seconds of rendering. So the PDF is built ahead of time and the
+// tap hands over a finished file.
+export async function buildPdfFile(node: HTMLElement, filename: string): Promise<File> {
   const blob = (await buildPagedPdf(node)).output("blob")
-  const file = new File([blob], `${filename}.pdf`, { type: "application/pdf" })
+  return new File([blob], `${filename}.pdf`, { type: "application/pdf" })
+}
 
+// Sends the file to the share sheet (WhatsApp, Mail, AirDrop…) where the
+// browser can share files, and downloads it everywhere else, or when the
+// browser refuses to share.
+export async function shareFile(file: File) {
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: filename })
+      await navigator.share({ files: [file] })
+      return
     } catch (err) {
       // Closing the share sheet is a choice, not a failure.
       if (err instanceof DOMException && err.name === "AbortError") return
-      throw err
+      if (!(err instanceof DOMException && err.name === "NotAllowedError")) throw err
     }
-    return
   }
-  triggerDownload(blob, file.name)
+  triggerDownload(file, file.name)
 }
 
 async function buildPagedPdf(node: HTMLElement): Promise<jsPDF> {
